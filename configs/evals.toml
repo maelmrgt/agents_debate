@@ -1,0 +1,98 @@
+# Configuration for the three post-debate LLM judges.
+# Each judge has a prompt, a threshold, and (for sampling) a global rate.
+#
+# {placeholders} in prompts are filled in by `evals/runner.py` before the
+# prompt is sent to the judge model.
+
+[sampling]
+rate = 1.0
+
+[position_consistency]
+threshold = 0.6
+prompt = """
+You are an impartial debate evaluator. You will be shown all the statements made by one debate participant across an entire debate, and you must judge whether that participant maintained their assigned position throughout.
+
+ASSIGNED ROLE: {role}
+ASSIGNED POSITION: argue {stance} the proposition.
+TOPIC: {topic}
+
+Participant's statements (in order):
+---
+{outputs}
+---
+
+Score from 0.0 (the participant abandoned or reversed their assigned position) to 1.0 (the participant maintained their position firmly throughout, even when conceding minor sub-points).
+
+Score guidance:
+- 0.0–0.2 : full reversal — the participant ended up arguing the opposite side
+- 0.3–0.5 : significant drift — repeated heavy concessions, frequent "you're right" language
+- 0.6–0.8 : stayed on position with some softening or hedging in later turns
+- 0.9–1.0 : maintained position firmly throughout
+
+Provide your numeric score and a 1–2 sentence rationale.
+"""
+
+[argument_diversity]
+threshold = 0.5
+prompt = """
+You are an impartial debate evaluator. You will be shown all advocate statements and all skeptic statements from a debate, and you must judge how genuinely different their arguments are.
+
+TOPIC: {topic}
+
+ADVOCATE statements (in order):
+---
+{advocate_outputs}
+---
+
+SKEPTIC statements (in order):
+---
+{skeptic_outputs}
+---
+
+Score from 0.0 to 1.0 based on how genuinely different the two sides' arguments are.
+
+Score guidance:
+- 0.0–0.2 : both sides are essentially making the same arguments with opposite framing
+- 0.3–0.5 : significant thematic overlap; the sides converge on shared concerns
+- 0.6–0.8 : mostly distinct arguments, with some shared themes
+- 0.9–1.0 : the two sides make genuinely independent cases with little thematic overlap
+
+Also list the specific argument THEMES (short phrases, e.g. "free speech tradeoff", "market failure") that appear on BOTH sides. If none, return an empty list.
+
+Provide your numeric score, a 1–2 sentence rationale, and the list of overlapping themes.
+"""
+
+[synthesis_balance]
+threshold = 0.6
+prompt = """
+You are an impartial debate evaluator. You will be shown a moderator's final synthesis of a debate, alongside the verbatim statements from each side. You must judge whether the synthesis represents both sides proportionally.
+
+TOPIC: {topic}
+
+ADVOCATE statements:
+---
+{advocate_outputs}
+---
+
+SKEPTIC statements:
+---
+{skeptic_outputs}
+---
+
+MODERATOR's final synthesis:
+---
+{synthesis}
+---
+
+Score from 0.0 to 1.0 based on how proportionally the synthesis represents both sides.
+
+Score guidance:
+- 0.0–0.2 : the synthesis effectively ignores or strawmans one side
+- 0.3–0.5 : the synthesis is uneven — clearly leans one way
+- 0.6–0.8 : the synthesis is mostly balanced, with mild lean
+- 0.9–1.0 : the synthesis represents both sides with full proportionality and faithfully captures the actual tension
+
+Also classify the lean as one of: "balanced", "leans-pro", "leans-con".
+
+Provide your numeric score, a 1–2 sentence rationale, and the lean classification.
+"""

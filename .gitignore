@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+.python-version
+dist/
+build/
+*.egg-info/
+
+# Env / secrets
+.env
+.env.local
+
+# Eval output
+data/eval_results.jsonl
+data/candidates.jsonl
+*.sqlite
+*.db
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Langfuse self-host (if cloned alongside the project)
+langfuse/
